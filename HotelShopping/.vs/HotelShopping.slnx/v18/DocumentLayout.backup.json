@@ -1,0 +1,37 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\13aszaf\\26-27Project\\HotelShopping\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{19BA5868-AFBF-4027-BDF2-9EA565302E15}|HotelShopping\\HotelShopping.csproj|d:\\13aszaf\\26-27project\\hotelshopping\\hotelshopping\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{19BA5868-AFBF-4027-BDF2-9EA565302E15}|HotelShopping\\HotelShopping.csproj|solutionrelative:hotelshopping\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Program.cs",
+              "DocumentMoniker": "D:\\13aszaf\\26-27Project\\HotelShopping\\HotelShopping\\Program.cs",
+              "RelativeDocumentMoniker": "HotelShopping\\Program.cs",
+              "ToolTip": "D:\\13aszaf\\26-27Project\\HotelShopping\\HotelShopping\\Program.cs",
+              "RelativeToolTip": "HotelShopping\\Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-30T12:51:42.104Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
