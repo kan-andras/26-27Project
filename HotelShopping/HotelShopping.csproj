@@ -43,7 +43,6 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-<<<<<<< HEAD
     <Compile Include="Model\Apartman.cs" />
     <Compile Include="Model\Ceg.cs" />
     <Compile Include="Model\Kemping.cs" />
@@ -54,8 +53,6 @@
     <Compile Include="Model\Panzio.cs" />
     <Compile Include="Model\Szallas.cs" />
     <Compile Include="Model\Szalloda.cs" />
-=======
->>>>>>> ab177c0e2d39a201973b5fb54a258acf18eccc01
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
