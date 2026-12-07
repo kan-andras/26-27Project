@@ -6,7 +6,32 @@ using System.Threading.Tasks;
 
 namespace HotelShopping.Model
 {
-    internal class Ceg
-    {
-    }
+	internal class Ceg : Szallas
+	{
+		public string CegJegyzekSzam { get; set; }
+		public string Szekhely { get; set; }
+		public string MukodesiForma { get; set; }
+
+		public override bool Valid()
+			{
+				if (string.IsNullOrEmpty(CegJegyzekSzam) || string.IsNullOrEmpty(MukodesiForma))
+					return false;
+
+				return true;
+			}
+
+			public override int GetAr()
+			{
+				return 0;
+			}
+
+		public Ceg(string nev, string cim, int alapAr, double ertekeles, Felszereltseg[] felszereltseg,
+				   string cegJegyzekSzam, string szekhely, string mukodesiForma)
+			: base(nev, cim, alapAr, ertekeles, felszereltseg)
+		{
+			CegJegyzekSzam = cegJegyzekSzam;
+			Szekhely = szekhely;
+			MukodesiForma = mukodesiForma;
+		}
+	}
 }
