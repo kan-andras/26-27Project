@@ -17,5 +17,15 @@ namespace HotelShopping.Model
 
 		public string Adoszam {  get; set; }
         public string Telephely{ get; set; }
+
+		public override bool Valid()
+		{
+			return !string.IsNullOrEmpty(Adoszam) && !string.IsNullOrEmpty(Telephely);
+		}
+
+		public override int GetAr()
+		{
+			return 0;
+		}
     }
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,7 +6,16 @@ using System.Threading.Tasks;
 
 namespace HotelShopping.Model
 {
-    internal class Nyaralohajo
-    {
-    }
+	internal class Nyaralohajo : Ceg
+	{
+		public Nyaralohajo(string nev, string cim, int alapAr, double ertekeles, Felszereltseg[] felszereltseg,
+			string cegJegyzekSzam, string szekhely, string mukodesiForma,
+			int utvonal)
+			: base(nev, cim, alapAr, ertekeles, felszereltseg, cegJegyzekSzam, szekhely, mukodesiForma)
+		{
+			Utvonal = utvonal;
+		}
+
+		public int Utvonal { get; set; }
+	}
 }
