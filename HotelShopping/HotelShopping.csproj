@@ -51,6 +51,7 @@
     <Compile Include="Model\Nyaralo.cs" />
     <Compile Include="Model\Nyaralohajo.cs" />
     <Compile Include="Model\Panzio.cs" />
+    <Compile Include="Model\ReadFromFile.cs" />
     <Compile Include="Model\Szallas.cs" />
     <Compile Include="Model\Szalloda.cs" />
     <Compile Include="Program.cs" />
