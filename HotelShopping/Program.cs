@@ -194,6 +194,7 @@ namespace HotelShopping
 
                 double ertekeles;
 
+                //Értékelés bekérése és ellenőrzése, hogy 1 és 5 között van-e
                 if (double.TryParse(
                     input,
                     NumberStyles.AllowDecimalPoint,
@@ -207,6 +208,21 @@ namespace HotelShopping
 
                 Console.WriteLine("Az értékelésnek 1 és 5 közötti számnak kell lennie.");
             }
+        }
+
+        private static void szallasFelszerelés(Szallas szallas)
+        {
+            Felszereltseg felszereltseg = szallas.GetFelszereltseg();
+
+            Console.WriteLine("  Konyha: " + (felszereltseg.Konyha ? "van" : "nincs"));
+            Console.WriteLine("  Szekrény: " + (felszereltseg.Szekreny ? "van" : "nincs"));
+            Console.WriteLine("  Széf értékmegőrző: " + (felszereltseg.SzefErtekmegorzo ? "van" : "nincs"));
+            Console.WriteLine("  TV: " + (felszereltseg.Tv ? "van" : "nincs"));
+            Console.WriteLine("  Fürdő-WC külön: " + (felszereltseg.FurdoWcKulon ? "van" : "nincs"));
+            Console.WriteLine("  Hűtő: " + (felszereltseg.Huto ? "van" : "nincs"));
+            Console.WriteLine("  WC: " + felszereltseg.Wc);
+            Console.WriteLine("  Fürdő: " + felszereltseg.Furdo);
+            Console.WriteLine("  Konnektor: " + felszereltseg.Konnektor);
         }
 
         private static void SzallasAdatai(Szallas szallas)
@@ -225,15 +241,31 @@ namespace HotelShopping
 
             Felszereltseg felszereltseg = szallas.GetFelszereltseg();
 
-            Console.WriteLine("  Konyha: " + (felszereltseg.Konyha ? "igen" : "nem"));
-            Console.WriteLine("  Szekrény: " + (felszereltseg.Szekreny ? "igen" : "nem"));
-            Console.WriteLine("  Széf értékmegőrző: " + (felszereltseg.SzefErtekmegorzo ? "igen" : "nem"));
-            Console.WriteLine("  TV: " + (felszereltseg.Tv ? "igen" : "nem"));
-            Console.WriteLine("  Fürdő-WC külön: " + (felszereltseg.FurdoWcKulon ? "igen" : "nem"));
-            Console.WriteLine("  Hűtő: " + (felszereltseg.Huto ? "igen" : "nem"));
-            Console.WriteLine("  WC: " + felszereltseg.Wc);
-            Console.WriteLine("  Fürdő: " + felszereltseg.Furdo);
-            Console.WriteLine("  Konnektor: " + felszereltseg.Konnektor);
+            // A speciális adatok a konkrét szálláshely-típusból olvashatók ki,
+            // nem a Felszereltseg osztályból.
+            if (szallas is Nyaralohajo)
+            {
+                szallasFelszerelés(szallas);
+                Nyaralohajo nyaralohajo = (Nyaralohajo)szallas;
+                Console.WriteLine("  Útvonal: " + nyaralohajo.Utvonal);
+            }
+            else if (szallas is Szalloda)
+            {
+                szallasFelszerelés(szallas);
+                Szalloda szalloda = (Szalloda)szallas;
+                Console.WriteLine(" Bár: " + (szalloda.Bar ? "van" : "nincs"));
+            }
+            else if (szallas is Kemping)
+            {
+                szallasFelszerelés(szallas);
+                Kemping kemping = (Kemping)szallas;
+                Console.WriteLine(" Férőhelyek száma: " + kemping.Ferohely);
+            }
+            else
+            {
+                szallasFelszerelés(szallas);
+            }
+
 
             if (szallas is Ceg)
             {
