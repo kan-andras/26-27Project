@@ -8,10 +8,10 @@ namespace HotelShopping.Model
 {
 	internal class Nyaralohajo : Ceg
 	{
-		public Nyaralohajo(string nev, string cim, int alapAr, double ertekeles, Felszereltseg[] felszereltseg,
-			string cegJegyzekSzam, string szekhely, string mukodesiForma,
+		public Nyaralohajo(string nev, string cim, int alapAr, double ertekeles, Felszereltseg[] felszereltseg, string cegTipus,
+            string cegJegyzekSzam, string szekhely, string mukodesiForma,
 			int utvonal)
-			: base(nev, cim, alapAr, ertekeles, felszereltseg, cegJegyzekSzam, szekhely, mukodesiForma)
+			: base(nev, cim, alapAr, ertekeles, felszereltseg, cegTipus, cegJegyzekSzam, szekhely, mukodesiForma)
 		{
 			Utvonal = utvonal;
 		}

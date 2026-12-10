@@ -222,7 +222,9 @@ namespace HotelShopping
                 "Korábbi értékelés: " +
                 szallas.GetErtekeles().ToString("0.##", CultureInfo.InvariantCulture));
             Console.WriteLine("Felszereltség:");
-            var felszereltseg = szallas.GetFelszereltseg();
+
+            Felszereltseg felszereltseg = szallas.GetFelszereltseg();
+
             Console.WriteLine("  Konyha: " + (felszereltseg.Konyha ? "igen" : "nem"));
             Console.WriteLine("  Szekrény: " + (felszereltseg.Szekreny ? "igen" : "nem"));
             Console.WriteLine("  Széf értékmegőrző: " + (felszereltseg.SzefErtekmegorzo ? "igen" : "nem"));
@@ -232,6 +234,30 @@ namespace HotelShopping
             Console.WriteLine("  WC: " + felszereltseg.Wc);
             Console.WriteLine("  Fürdő: " + felszereltseg.Furdo);
             Console.WriteLine("  Konnektor: " + felszereltseg.Konnektor);
+
+            if (szallas is Ceg)
+            {
+                Ceg ceg = (Ceg)szallas;
+
+                Console.WriteLine("Céges szálláshely");
+                Console.WriteLine("Cég típusa: " + ceg.CegTipus);
+                Console.WriteLine("Cégjegyzékszám: " + ceg.CegJegyzekSzam);
+                Console.WriteLine("Székhely: " + ceg.Szekhely);
+                Console.WriteLine("Működési forma: " + ceg.MukodesiForma);
+            }
+            else if (szallas is Maganszemely)
+            {
+                Maganszemely maganszemely = (Maganszemely)szallas;
+
+                Console.WriteLine("Magánszálláshely");
+                Console.WriteLine("Adószám: " + maganszemely.Adoszam);
+                Console.WriteLine("Telephely: " + maganszemely.Telephely);
+            }
+            else
+            {
+                Console.WriteLine("Ismeretlen szálláshelytípus");
+            }
+
             Console.WriteLine("Érvényes adatok: " + (szallas.Valid() ? "igen" : "nem"));
             Console.WriteLine();
         }

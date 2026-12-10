@@ -56,6 +56,7 @@ namespace HotelShopping.Model
                         string cim = GetCell(sor, 1);
                         int szobakszama = ParseIntSafe(GetCell(sor, 2));
                         int alapar = ParseIntSafe(GetCell(sor, 3));
+                        string cegtipus = GetCell(sor, 4);
                         string cegjegyzek = GetCell(sor, 5);
                         string szekhely = GetCell(sor, 6);
                         string mukodesiforma = GetCell(sor, 7);
@@ -81,6 +82,7 @@ namespace HotelShopping.Model
                                 alapar,
                                 ertekeles,
                                 felszereltsegek,
+                                cegtipus,
                                 cegjegyzek,
                                 szekhely,
                                 mukodesiforma,
@@ -94,6 +96,7 @@ namespace HotelShopping.Model
                                 alapar,
                                 ertekeles,
                                 felszereltsegek,
+                                cegtipus,
                                 cegjegyzek,
                                 szekhely,
                                 mukodesiforma,
@@ -107,6 +110,7 @@ namespace HotelShopping.Model
                                 alapar,
                                 ertekeles,
                                 felszereltsegek,
+                                cegtipus,
                                 cegjegyzek,
                                 szekhely,
                                 mukodesiforma,
@@ -120,6 +124,7 @@ namespace HotelShopping.Model
                                 alapar,
                                 ertekeles,
                                 felszereltsegek,
+                                cegtipus,
                                 cegjegyzek,
                                 szekhely,
                                 mukodesiforma,

@@ -69,7 +69,6 @@ namespace HotelShopping.Model
 
 			return Felszereltseg[0];
 		}
-
         public abstract int GetAr();
 		public abstract bool Valid();
 	}
