@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -46,7 +47,30 @@ namespace HotelShopping.Model
 			return Nev;
 		}
 
-		public abstract int GetAr();
+		public string GetCim()
+		{
+			return Cim;
+		}
+
+		public int GetAlapAr()
+		{
+			return AlapAr;
+		}
+
+		public double GetErtekeles()
+		{
+			return Ertekeles;
+		}
+
+		public Felszereltseg GetFelszereltseg()
+		{
+			if (Felszereltseg == null || Felszereltseg.Length == 0)
+				return new Felszereltseg();
+
+			return Felszereltseg[0];
+		}
+
+        public abstract int GetAr();
 		public abstract bool Valid();
 	}
 }

@@ -1,10 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.IO;
+using System.Data;
 using System.Globalization;
+using System.IO;
+using ExcelDataReader;
 
 namespace HotelShopping.Model
 {
@@ -16,58 +15,163 @@ namespace HotelShopping.Model
 
             try
             {
-                using (var sr = new StreamReader(fajlnev))
+                if (!File.Exists(fajlnev))
                 {
-                    sr.ReadLine(); // fejléc átugrása
+                    Console.WriteLine("A fájl nem található: " + fajlnev);
+                    return szallasok;
+                }
 
-                    string line;
-                    while ((line = sr.ReadLine()) != null)
+                using (var stream = File.Open(
+                    fajlnev,
+                    FileMode.Open,
+                    FileAccess.Read,
+                    FileShare.ReadWrite))
+                using (var reader = ExcelReaderFactory.CreateReader(stream))
+                {
+                    var dataSet = reader.AsDataSet(new ExcelDataSetConfiguration
                     {
-                        if (string.IsNullOrWhiteSpace(line))
+                        ConfigureDataTable = _ => new ExcelDataTableConfiguration
+                        {
+                            UseHeaderRow = false
+                        }
+                    });
+
+                    if (dataSet.Tables.Count == 0)
+                    {
+                        Console.WriteLine("Az Excel-fájl nem tartalmaz munkalapot.");
+                        return szallasok;
+                    }
+
+                    DataTable tabla = dataSet.Tables[0];
+
+                    // Az első sor a fejléc.
+                    for (int sorIndex = 1; sorIndex < tabla.Rows.Count; sorIndex++)
+                    {
+                        DataRow sor = tabla.Rows[sorIndex];
+
+                        if (sor.ItemArray.Length < 12)
                             continue;
 
-                        var cols = line.Split(';');
-                        if (cols.Length < 12)
-                            continue; // hibás, rövid sor
+                        string nev = GetCell(sor, 0);
+                        string cim = GetCell(sor, 1);
+                        int szobakszama = ParseIntSafe(GetCell(sor, 2));
+                        int alapar = ParseIntSafe(GetCell(sor, 3));
+                        string cegjegyzek = GetCell(sor, 5);
+                        string szekhely = GetCell(sor, 6);
+                        string mukodesiforma = GetCell(sor, 7);
+                        string adoszam = GetCell(sor, 8);
+                        string telephely = GetCell(sor, 9);
+                        double ertekeles = ParseDoubleSafe(GetCell(sor, 10));
 
-                        string nev = cols[0].Trim();
-                        string cim = cols[1].Trim();
-                        int szobakszama = ParseIntSafe(cols[2]);
-                        int alapar = ParseIntSafe(cols[3]);
-                        string szallasado = cols[4].Trim();
-                        string cegjegyzek = cols[5].Trim();
-                        string szekhely = cols[6].Trim();
-                        string mukodesiforma = cols[7].Trim();
-                        string adoszam = cols[8].Trim();
-                        string telephely = cols[9].Trim();
-                        double ertekeles = ParseDoubleSafe(cols[10]);
-                        Felszereltseg felszereltseg = ParseFelszereltseg(cols[11]);
+                        Felszereltseg felszereltseg =
+                            ParseFelszereltseg(GetCell(sor, 11));
 
-                        Szallas sz;
+                        Felszereltseg[] felszereltsegek =
+                        {
+                            felszereltseg
+                        };
 
-                        // A Nyaralohajo-t a Nyaralo ELŐTT kell vizsgálni,
-                        // mert a "Nyaralohajo" szövegben benne van a "Nyaralo".
-                        if (nev.Contains("Kemping"))
-                            sz = new Kemping(nev, cim, alapar, ertekeles, felszereltseg /*, ... */);
-                        else if (nev.Contains("Nyaralohajo"))
-                            sz = new Nyaralohajo(nev, cim, alapar, ertekeles, felszereltseg /*, ... */);
-                        else if (nev.Contains("Hotel"))
-                            sz = new Szalloda(nev, cim, alapar, ertekeles, felszereltseg /*, ... */);
-                        else if (nev.Contains("Panzio"))
-                            sz = new Panzio(nev, cim, alapar, ertekeles, felszereltseg /*, ... */);
-                        else if (nev.Contains("Nyaralo"))
-                            sz = new Nyaralo(nev, cim, alapar, ertekeles, felszereltseg /*, ... */);
-                        else if (nev.Contains("Maganhaz"))
-                            sz = new Maganhaz(nev, cim, alapar, ertekeles, felszereltseg /*, ... */);
+                        Szallas szallas;
+
+                        if (nev.IndexOf("Kemping", StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            szallas = new Kemping(
+                                nev,
+                                cim,
+                                alapar,
+                                ertekeles,
+                                felszereltsegek,
+                                cegjegyzek,
+                                szekhely,
+                                mukodesiforma,
+                                szobakszama);
+                        }
+                        else if (nev.IndexOf("Nyaralohajo", StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            szallas = new Nyaralohajo(
+                                nev,
+                                cim,
+                                alapar,
+                                ertekeles,
+                                felszereltsegek,
+                                cegjegyzek,
+                                szekhely,
+                                mukodesiforma,
+                                szobakszama);
+                        }
+                        else if (nev.IndexOf("Hotel", StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            szallas = new Szalloda(
+                                nev,
+                                cim,
+                                alapar,
+                                ertekeles,
+                                felszereltsegek,
+                                cegjegyzek,
+                                szekhely,
+                                mukodesiforma,
+                                false);
+                        }
+                        else if (nev.IndexOf("Panzio", StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            szallas = new Panzio(
+                                nev,
+                                cim,
+                                alapar,
+                                ertekeles,
+                                felszereltsegek,
+                                cegjegyzek,
+                                szekhely,
+                                mukodesiforma,
+                                felszereltseg.Konyha);
+                        }
+                        else if (nev.IndexOf("Nyaralo", StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            szallas = new Nyaralo(
+                                nev,
+                                cim,
+                                alapar,
+                                ertekeles,
+                                felszereltsegek,
+                                adoszam,
+                                telephely,
+                                false,
+                                0);
+                        }
+                        else if (nev.IndexOf("Maganhaz", StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            szallas = new Maganhaz(
+                                nev,
+                                cim,
+                                alapar,
+                                ertekeles,
+                                felszereltsegek,
+                                adoszam,
+                                telephely,
+                                false,
+                                0);
+                        }
                         else
-                            sz = new Apartman(nev, cim, alapar, ertekeles, felszereltseg /*, ... */);
+                        {
+                            szallas = new Apartman(
+                                nev,
+                                cim,
+                                alapar,
+                                ertekeles,
+                                felszereltsegek,
+                                adoszam,
+                                telephely,
+                                szobakszama,
+                                false);
+                        }
 
-                        szallasok.Add(sz);
+                        szallasok.Add(szallas);
                     }
                 }
             }
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            catch (Exception ex)
             {
+                Console.WriteLine("Hiba az Excel-fájl beolvasása közben:");
                 Console.WriteLine(ex.Message);
             }
 
@@ -76,12 +180,14 @@ namespace HotelShopping.Model
 
         private static int ParseIntSafe(string s)
         {
+            //Egész szám formátumának lekérése
             if (s == null) return 0;
             return int.TryParse(s.Trim(), out int eredmeny) ? eredmeny : 0;
         }
 
         private static double ParseDoubleSafe(string s)
         {
+            //Double formátumának lekérése
             if (s == null) return 0;
             s = s.Trim().Replace(',', '.');
             return double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double d) ? d : 0;
@@ -89,6 +195,7 @@ namespace HotelShopping.Model
 
         private static Felszereltseg ParseFelszereltseg(string s)
         {
+            //Felszereltség formátumának lekérése
             var f = new Felszereltseg();
             if (string.IsNullOrWhiteSpace(s)) return f;
 
@@ -97,7 +204,6 @@ namespace HotelShopping.Model
                 var resz = elem.Trim().Split(':');
                 string kulcs = resz[0].Trim();
                 int ertek = resz.Length > 1 ? ParseIntSafe(resz[1]) : 0;
-
                 switch (kulcs)
                 {
                     case "konyha": f.Konyha = true; break;
@@ -112,6 +218,14 @@ namespace HotelShopping.Model
                 }
             }
             return f;
+        }
+
+        private static string GetCell(DataRow sor, int index)
+        {
+            if (index >= sor.ItemArray.Length || sor[index] == null)
+                return string.Empty;
+
+            return Convert.ToString(sor[index]).Trim();
         }
     }
 }

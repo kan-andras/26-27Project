@@ -1,15 +1,246 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using HotelShopping.Model;
 
 namespace HotelShopping
 {
     internal class Program
     {
-        static void Main(string[] args)
+        private const string OutputFileName = "valasztas.txt";
+
+        private static void Main(string[] args)
         {
+            string fajlnev = Path.Combine(
+                AppDomain.CurrentDomain.BaseDirectory,
+                "HotelShopping.xlsx");
+
+            List<Szallas> szallasok = ReadFromFile.Beolvas(fajlnev);
+
+            if (szallasok.Count == 0)
+            {
+                Console.WriteLine("Nem sikerült szálláshelyet beolvasni.");
+                Console.ReadKey();
+                return;
+            }
+            while (true)
+            {
+                Console.Clear();
+                Console.WriteLine("== Szálláshely választó ==");
+                Console.WriteLine("1 - Hotel");
+                Console.WriteLine("2 - Panzió");
+                Console.WriteLine("3 - Kemping");
+                Console.WriteLine("4 - Nyaralóhajó");
+                Console.WriteLine("5 - Nyaraló");
+                Console.WriteLine("6 - Magánház");
+                Console.WriteLine("7 - Apartman");
+                Console.WriteLine("0 - Kilépés");
+                Console.Write("Válasszon egy lehetőséget: ");
+
+                string menu = Console.ReadLine();
+
+                if (menu == "0")
+                {
+                    break;
+                }
+                List<Szallas> kivalasztottTipus = SzallasokSzures(szallasok, menu);
+
+                if (kivalasztottTipus == null)
+                {
+                    Console.WriteLine("Érvénytelen menüpont.");
+                    Szunet();
+                    continue;
+                }
+
+                if (kivalasztottTipus.Count == 0)
+                {
+                    Console.WriteLine("Ebben a kategóriában nincs szálláshely.");
+                    Szunet();
+                    continue;
+                }
+
+                Szallas kivalasztottSzallas = SzallasKivalasztasa(kivalasztottTipus);
+
+                if (kivalasztottSzallas == null)
+                    continue;
+
+                SzallasAdatai(kivalasztottSzallas);
+
+                Console.WriteLine("Nyomjon meg egy billentyűt az értékelés megadásához...");
+                Console.ReadKey();
+
+                double ertekeles = ErtekelesBekrese();
+
+                string osszegzes = "A választott szálláshely: " + kivalasztottSzallas.GetNev() + "\nCím: " + kivalasztottSzallas.GetCim() + "\nAlapár: " + kivalasztottSzallas.GetAlapAr() + "\nKorábbi értékelés: " + kivalasztottSzallas.GetErtekeles().ToString("0.##", CultureInfo.InvariantCulture) + "\nA megadott értékelés: " + ertekeles.ToString("0.##", CultureInfo.InvariantCulture);
+
+                Console.WriteLine();
+                Console.WriteLine("Összegzés");
+                Console.WriteLine(osszegzes);
+
+                try
+                {
+                    File.WriteAllText(OutputFileName, osszegzes);
+                    Console.WriteLine();
+                    Console.WriteLine("Az összegzés el lett mentve ide: " + OutputFileName);
+                }
+                catch (IOException ex)
+                {
+                    Console.WriteLine("Nem sikerült elmenteni az összegzést: " + ex.Message);
+                }
+
+                Szunet();
+            }
+        }
+
+        private static List<Szallas> SzallasokSzures(
+            List<Szallas> szallasok,
+            string menu)
+        {
+            //Szűrés a szálláshely típusára a menüpont alapján LINQ használátával
+            switch (menu)
+            {
+                case "1":
+                    return szallasok
+                        .Where(szallas => szallas is Szalloda)
+                        .ToList();
+
+                case "2":
+                    return szallasok
+                        .Where(szallas => szallas is Panzio)
+                        .ToList();
+
+                case "3":
+                    return szallasok
+                        .Where(szallas => szallas is Kemping)
+                        .ToList();
+
+                case "4":
+                    return szallasok
+                        .Where(szallas => szallas is Nyaralohajo)
+                        .ToList();
+
+                case "5":
+                    return szallasok
+                        .Where(szallas => szallas is Nyaralo)
+                        .ToList();
+
+                case "6":
+                    return szallasok
+                        .Where(szallas => szallas is Maganhaz)
+                        .ToList();
+
+                case "7":
+                    return szallasok
+                        .Where(szallas => szallas is Apartman)
+                        .ToList();
+
+                default:
+                    return null;
+            }
+        }
+
+        private static Szallas SzallasKivalasztasa(List<Szallas> szallasok)
+        {
+            Console.Clear();
+            Console.WriteLine("Elérhető szálláshelyek");
+
+            for (int i = 0; i < szallasok.Count; i++)
+            {
+                Console.WriteLine(
+                    "{0} - {1}",
+                    i + 1,
+                    szallasok[i].GetNev());
+            }
+
+            Console.WriteLine("0 - Vissza");
+            Console.Write("Válasszon szálláshelyet: ");
+
+            int sorszam;
+
+            if (!int.TryParse(Console.ReadLine(), out sorszam))
+            {
+                Console.WriteLine("Érvénytelen választás.");
+                Szunet();
+                return null;
+            }
+
+            if (sorszam == 0)
+                return null;
+
+            if (sorszam < 1 || sorszam > szallasok.Count)
+            {
+                Console.WriteLine("Nincs ilyen sorszám.");
+                Szunet();
+                return null;
+            }
+
+            return szallasok[sorszam - 1];
+        }
+
+        private static double ErtekelesBekrese()
+        {
+            while (true)
+            {
+                Console.Write("Adjon meg egy értékelést 1 és 5 között: ");
+
+                string input = Console.ReadLine();
+
+                if (input == null)
+                    continue;
+
+                input = input.Replace(',', '.');
+
+                double ertekeles;
+
+                if (double.TryParse(
+                    input,
+                    NumberStyles.AllowDecimalPoint,
+                    CultureInfo.InvariantCulture,
+                    out ertekeles)
+                    && ertekeles >= 1
+                    && ertekeles <= 5)
+                {
+                    return ertekeles;
+                }
+
+                Console.WriteLine("Az értékelésnek 1 és 5 közötti számnak kell lennie.");
+            }
+        }
+
+        private static void SzallasAdatai(Szallas szallas)
+        {
+            Console.Clear();
+            Console.WriteLine("A kiválasztott szálláshely adatai");
+            Console.WriteLine("Név: " + szallas.GetNev());
+            Console.WriteLine("Cím: " + szallas.GetCim());
+            Console.WriteLine(
+                "Alapár: " +
+                szallas.GetAlapAr().ToString(CultureInfo.InvariantCulture));
+            Console.WriteLine(
+                "Korábbi értékelés: " +
+                szallas.GetErtekeles().ToString("0.##", CultureInfo.InvariantCulture));
+            Console.WriteLine("Felszereltség:");
+            var felszereltseg = szallas.GetFelszereltseg();
+            Console.WriteLine("  Konyha: " + (felszereltseg.Konyha ? "igen" : "nem"));
+            Console.WriteLine("  Szekrény: " + (felszereltseg.Szekreny ? "igen" : "nem"));
+            Console.WriteLine("  Széf értékmegőrző: " + (felszereltseg.SzefErtekmegorzo ? "igen" : "nem"));
+            Console.WriteLine("  TV: " + (felszereltseg.Tv ? "igen" : "nem"));
+            Console.WriteLine("  Fürdő-WC külön: " + (felszereltseg.FurdoWcKulon ? "igen" : "nem"));
+            Console.WriteLine("  Hűtő: " + (felszereltseg.Huto ? "igen" : "nem"));
+            Console.WriteLine("  WC: " + felszereltseg.Wc);
+            Console.WriteLine("  Fürdő: " + felszereltseg.Furdo);
+            Console.WriteLine("  Konnektor: " + felszereltseg.Konnektor);
+            Console.WriteLine("Érvényes adatok: " + (szallas.Valid() ? "igen" : "nem"));
+            Console.WriteLine();
+        }
+
+        private static void Szunet()
+        {
+            Console.WriteLine();
+            Console.WriteLine("A folytatáshoz nyomjon meg egy billentyűt...");
+            Console.ReadKey();
         }
     }
 }
