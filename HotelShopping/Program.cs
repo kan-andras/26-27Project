@@ -28,7 +28,7 @@ namespace HotelShopping
             while (true)
             {
                 Console.Clear();
-                Console.WriteLine("== Szálláshely választó ==");
+                Console.WriteLine("Szálláshely választó");
                 Console.WriteLine("1 - Hotel");
                 Console.WriteLine("2 - Panzió");
                 Console.WriteLine("3 - Kemping");
@@ -68,7 +68,7 @@ namespace HotelShopping
 
                 SzallasAdatai(kivalasztottSzallas);
 
-                Console.WriteLine("Nyomjon meg egy billentyűt az értékelés megadásához...");
+                Console.WriteLine("Nyomj valamit...");
                 Console.ReadKey();
 
                 double ertekeles = ErtekelesBekrese();
@@ -297,7 +297,7 @@ namespace HotelShopping
         private static void Szunet()
         {
             Console.WriteLine();
-            Console.WriteLine("A folytatáshoz nyomjon meg egy billentyűt...");
+            Console.WriteLine("A folytatáshoz nyomj meg valamit...");
             Console.ReadKey();
         }
     }
